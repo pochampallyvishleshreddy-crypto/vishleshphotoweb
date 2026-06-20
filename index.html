@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy My Exclusive Photo</title>
+    <style>
+        :root {
+            --primary: #128C7E;
+            --secondary: #075E54;
+            --light: #f4f4f9;
+            --dark: #333;
+            --accent: #ff4757;
+            --muted: #999;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+        }
+        .navbar {
+            max-width: 450px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+        .container {
+            background: white;
+            max-width: 450px;
+            margin: 0 auto;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+        .wishlist-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.8);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 1.2rem;
+            color: #ccc;
+            transition: color 0.3s;
+        }
+        .wishlist-btn.active {
+            color: var(--accent);
+        }
+        .header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .product-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            filter: blur(25px); /* Super blurry preview effect */
+        }
+        .content {
+            padding: 25px;
+        }
+        .price-container {
+            margin-bottom: 15px;
+        }
+        .original-price {
+            text-decoration: line-through;
+            color: var(--muted);
+            font-size: 1.2rem;
+            margin-right: 10px;
+        }
+        .discount-price {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        .description {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .btn-add-cart {
+            display: block;
+            background: var(--dark);
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-weight: bold;
+            width: 90%;
+            margin: 0 auto 15px;
+            border: none;
+            cursor: pointer;
+        }
+        /* Cart Modal */
+        #cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+        .modal-content {
+            background: white;
+            max-width: 400px;
+            margin: 50px auto;
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        .coupon-section {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+        }
+        .coupon-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn-apply {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-upi {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .btn-whatsapp {
+            display: inline-block;
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-weight: bold;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .qr-section {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px dashed #ddd;
+            border-radius: 10px;
+        }
+        .qr-code { width: 150px; }
+        @media (min-width: 768px) { .mobile-only { display: none; } }
+        @media (max-width: 767px) { .desktop-only { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <span><b>My Photo Store</b></span>
+    <div class="cart-icon" onclick="toggleCart()">
+        🛒 <span class="cart-badge" id="cart-count">0</span>
+    </div>
+</div>
+
+<div class="container">
+    <div style="background: #fff9c4; color: #f57f17; padding: 10px; font-size: 0.85rem; font-weight: bold; border-bottom: 1px solid #fff176;">
+        ⏳ Note: Photos are delivered in 1-2 days. We'll try our best to send them ASAP!
+    </div>
+    <button class="wishlist-btn" onclick="this.classList.toggle('active')">❤</button>
+    <div class="header">
+        <h1>Exclusive Digital Photo</h1>
+    </div>
+    
+    <img src="https://sc04.alicdn.com/kf/Sc0824f83b0f64abfba9b53ac850efa98C.png" alt="Photo Preview" class="product-image">
+    
+    <div class="content">
+        <div class="price-container">
+            <span class="original-price">₹500.00</span>
+            <span class="discount-price">₹300.00</span>
+        </div>
+        <p class="description">Get the high-resolution, watermark-free version of this photo instantly after payment.</p>
+
+        <button class="btn-add-cart" onclick="addToCart()">Add to Cart</button>
+        <p style="font-size: 0.8rem; color: #888;">(Apply coupons at checkout)</p>
+    </div>
+</div>
+
+<!-- CART MODAL -->
+<div id="cart-modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="toggleCart()">&times;</span>
+        <h3>Your Cart</h3>
+        <hr>
+        <div id="cart-items">
+            <!-- Items will appear here -->
+        </div>
+        <div class="coupon-section">
+            <input type="text" id="coupon-code" class="coupon-input" placeholder="Coupon Code (e.g. FREE20)">
+            <button class="btn-apply" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="total-section">
+            <p>Subtotal: <b id="subtotal">₹300.00</b></p>
+            <p id="discount-row" style="display:none; color: red;">Discount: <b id="discount-amount">-₹0.00</b></p>
+            <h3>Total: <span id="final-total">₹300.00</span></h3>
+        </div>
+
+        <!-- MOBILE CHECKOUT -->
+        <a id="upi-link" href="upi://pay?pa=9110316938@fam&pn=Photo%20Seller&am=300.00&cu=INR&tn=Photo%20Purchase" class="btn-upi mobile-only" target="_blank" rel="noopener noreferrer">
+            Pay with UPI App
+        </a>
+
+        <div style="margin-top: 15px; font-size: 0.8rem; color: #666;">
+            <p>App not opening? Use the ID below:</p>
+            <div style="background:#f0f0f0; padding:10px; border-radius:5px; display:flex; justify-content:space-between; align-items:center;">
+                <code id="upi-id-text" style="font-weight:bold; color:var(--secondary)">9110316938@fam</code>
+                <button onclick="copyUPI()" style="background:var(--primary); color:white; border:none; padding:5px 10px; border-radius:3px; cursor:pointer; font-size:0.7rem;">Copy ID</button>
+            </div>
+        </div>
+
+        <!-- DESKTOP CHECKOUT -->
+        <div class="qr-section desktop-only">
+            <p>Scan to Pay</p>
+            <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=9110316938@fam%26pn=Photo%20Seller%26am=300.00%26cu=INR%26tn=Photo%20Purchase" class="qr-code">
+        </div>
+
+        <a href="https://wa.me/919110316938?text=I%20just%20paid%20for%20the%20photo.%20Here%20is%20my%20screenshot." class="btn-whatsapp" target="_blank">
+            Verify Payment (WhatsApp)
+        </a>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    let discount = 0;
+    const basePrice = 300;
+
+    function addToCart() {
+        if(cart.length === 0) {
+            cart.push({name: "Exclusive Photo", price: basePrice});
+            updateUI();
+            alert("Added to cart!");
+        } else {
+            alert("Already in cart!");
+        }
+    }
+
+    function toggleCart() {
+        const modal = document.getElementById('cart-modal');
+        modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function applyCoupon() {
+        const code = document.getElementById('coupon-code').value.toUpperCase();
+        if(code === 'FRIEND250') {
+            discount = 250;
+            alert("Coupon Applied! ₹250 OFF (Friend Special)");
+        } else if(code === 'SAVE50') {
+            discount = 50;
+            alert("Coupon Applied! ₹50 OFF");
+        } else if(code === 'FREE20') {
+            discount = 20;
+            alert("Coupon Applied! ₹20 OFF");
+        } else {
+            alert("Invalid Coupon!");
+            discount = 0;
+        }
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('cart-count').innerText = cart.length;
+        const itemsDiv = document.getElementById('cart-items');
+        itemsDiv.innerHTML = cart.map(item => `<div style="display:flex; justify-content:space-between"><span>${item.name}</span><span>₹${item.price}</span></div>`).join('');
+        
+        const final = basePrice - discount;
+        document.getElementById('final-total').innerText = `₹${final.toFixed(2)}`;
+        
+        if(discount > 0) {
+            document.getElementById('discount-row').style.display = 'block';
+            document.getElementById('discount-amount').innerText = `-₹${discount.toFixed(2)}`;
+        }
+
+        // Update UPI Link & QR
+        const upiID = "9110316938@fam";
+        const name = "Photo Seller";
+        const upiUrl = `upi://pay?pa=${upiID}&pn=${encodeURIComponent(name)}&am=${final.toFixed(2)}&cu=INR&tn=Photo%20Purchase`;
+        
+        document.getElementById('upi-link').href = upiUrl;
+        document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiUrl)}`;
+    }
+
+    function copyUPI() {
+        const text = document.getElementById('upi-id-text').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert("UPI ID Copied: " + text);
+        });
+    }
+</script>
+</body>
+</html>
+
+</body>
+</html>
